@@ -6,7 +6,7 @@ description: "Stormworks向けLuaの実行・描画・解析・最適化を組�
 Storm Lua EngineはLuaの実行、Vehicle/Addonのホスト境界、描画、デバッグ、解析・ビルド・最適化をアプリへ組み込むためのSDKです。必要な機能だけを明示的に初期化して使用します。
 
 <Warning>
-このガイドはv0.5.0に対応します。第3のプロファイルとしてComponent Modが加わり、実行制限とエラーの扱いは実ゲームのモデルへ変わりました。更新時は[0.5への移行](/storm-lua-engine/migration-0-5)を確認してください。0.1.0から更新する場合は[0.2への移行](/storm-lua-engine/migration-0-2)も参照してください。
+このガイドはv0.5.1に対応します。第3のプロファイルとしてComponent Modが加わり、実行制限とエラーの扱いは実ゲームのモデルへ変わりました。更新時は[0.5への移行](/storm-lua-engine/migration-0-5)を確認してください。0.1.0から更新する場合は[0.2への移行](/storm-lua-engine/migration-0-2)も参照してください。
 </Warning>
 
 v0.5.0ではVMコアの意味論を実ゲームの仕様へ合わせました。呼べないphaseで呼んだ関数はLuaエラーになり、通常のLuaエラーではVMは失敗状態にならず、エラーはステータスと最大11件のエラーリングに記録されます。VMのスナップショットと継続、デバッガの`breakableLines`と`requestPause`も追加しました。

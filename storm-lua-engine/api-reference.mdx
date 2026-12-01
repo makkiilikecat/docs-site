@@ -4,10 +4,10 @@ description: "Vehicle・Addon・描画・デバッグ・保存の公開API"
 ---
 
 <Note>
-このページはv0.5.0に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
+このページはv0.5.1に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
 </Note>
 
-この一覧はエンジンを利用するアプリケーション向けです。Luaスクリプト内で見えるゲームAPIについては、モード別の`VEHICLE_API_CATALOG`／`ADDON_API_CATALOG`／`COMPONENT_API_CATALOG`と[仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/docs/specs/api.md)を参照してください。
+この一覧はエンジンを利用するアプリケーション向けです。Luaスクリプト内で見えるゲームAPIについては、モード別の`VEHICLE_API_CATALOG`／`ADDON_API_CATALOG`／`COMPONENT_API_CATALOG`と[仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/api.md)を参照してください。
 
 ## 初期化と生成
 
@@ -20,9 +20,9 @@ description: "Vehicle・Addon・描画・デバッグ・保存の公開API"
 | `engine.createComponent(options?)` | `ComponentVm`。providersでホスト提供ドメインを設定。requireLoaderは拒否 |
 | `/raster`の`loadRaster(options?)` | Luaなしの描画用engine。`createRaster(width,height)`で描画先を作成 |
 
-共通生成設定は`environment`（既定`game`）、`bindings`（extended専用のホスト値・同期関数）、`requireLoader`（extended専用のソース供給。Componentでは拒否）、`instructionBudget`、`memoryBytes`、`devLogs`、`onLog`です。WASM adapterのLuaメモリ設定は最大256MiB。
+共通生成設定は`environment`（既定`game`）、`bindings`（extended専用のホスト値・同期関数）、`requireLoader`（extended専用のソース供給。Componentでは拒否）、`instructionBudget`、`memoryBytes`、`timeLimitMs`、`devLogs`、`onLog`です。WASM adapterのLuaメモリ設定は最大256MiB。
 
-実行制限の既定はRustとTypeScriptで異なります。TypeScript／WASMでは、`instructionBudget`（既定1,000,000）と`memoryBytes`（既定8MiB）が従来どおり既定で適用されます。Rustの`ExecutionLimits`では既定で有効なのは壁時計1001msの時間制限だけで、命令数・Luaメモリ・ソース長の上限は`Option`になり、ホストが明示した場合だけ効きます。壁時計の超過は実ゲームと同じ文面のLuaエラーになり、VMは失敗状態になりません。命令予算はコールバック単位で、ホスト関数の実行時間を中断する機構ではありません。
+実行制限はRustとTypeScriptで既定の考え方を揃えています。TypeScript／WASMでは`instructionBudget`は既定で無制限（`null`または未指定）、`memoryBytes`は既定8MiB、`timeLimitMs`は既定1001ms（`null`で無制限）です。Rustの`ExecutionLimits`も既定で有効なのは壁時計1001msの時間制限だけで、命令数・Luaメモリ・ソース長の上限はホストが明示した場合だけ効きます。壁時計の超過は実ゲームと同じ文面のLuaエラーになり、VMは失敗状態になりません。命令予算はコールバック単位で、ホスト関数の実行時間を中断する機構ではありません。
 
 ## モード共通
 
@@ -88,7 +88,7 @@ Componentには`io`、`draw`、`frame`、`setProperties`、HTTP API、プロフ�
 
 v0.5.0では`breakableLines(source, name?)`、`requestPause()`、`cancelPause()`を追加しました。`breakableLines`は、渡したソースについてブレークポイントを置ける行を、入れ子の関数を含めて返します。ソースは実行しません。`requestPause`は、実行していないVMへ「次に実行する行で止まる」予約を置きます。Vehicle作成時の`pausePoll`は、実行中のVMが4096命令ごとに呼ぶ関数で、trueを返すと実行を中断します。
 
-modeはcontinue／into／over／outです。`resume`のオプション`carryToNextEntry`を指定すると、ステップがコールバックの終わりを越えたときに、次のコールバックの最初の行で止まります。watchの評価は副作用を伴う明示的な操作です。localsとtableのraw検査ではユーザーmetamethodを実行しません。デバッグtable handleはVMと停止世代に紐づき、resume／watch／reload後に使い回せません。[詳細](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/docs/specs/debugger.md)
+modeはcontinue／into／over／outです。`resume`のオプション`carryToNextEntry`を指定すると、ステップがコールバックの終わりを越えたときに、次のコールバックの最初の行で止まります。watchの評価は副作用を伴う明示的な操作です。localsとtableのraw検査ではユーザーmetamethodを実行しません。デバッグtable handleはVMと停止世代に紐づき、resume／watch／reload後に使い回せません。[詳細](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/debugger.md)
 
 ## 値と保存ヘルパー
 
@@ -111,7 +111,7 @@ modeはcontinue／into／over／outです。`resume`のオプション`carryToNe
 
 raw statusの0はcompleted、7はsuspended、8はmissingです。JSの引数検証や配送先の例外は、この表の番号だけに正規化されるとは限りません。
 
-スクリプトの読み込みと実行で失敗したエラーは、メッセージとは別に位置情報を持つ場合があります。TypeScriptでは`EngineError.detail`で、省略されていないチャンク名と行、呼び出し履歴、構文エラーと実行時エラーの区別を受け取ります。結果コードの名前付き定数は`STATUS`として公開しています。Rustでは`VmError.trace`で受け取ります。
+スクリプトの読み込みと実行で失敗したエラーは、メッセージとは別に位置情報を持つ場合があります。TypeScriptでは`EngineError.detail`で、省略されていないチャンク名と行、呼び出し履歴、`stage`による構文エラー（`'syntax'`）・実行時エラー（`'runtime'`）・時間制限超過（`'timeout'`）の区別を受け取ります。結果コードの名前付き定数は`STATUS`として公開しています。Rustでは`VmError.trace`で受け取ります。
 
 ## 環境とホスト拡張
 

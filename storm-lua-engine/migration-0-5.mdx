@@ -9,17 +9,17 @@ v0.5.0ではVMコアの意味論を実ゲームの仕様へ合わせ、第3の�
 
 ## SDKを同じ版へ揃える
 
-JavaScript・型定義・runtime/raster/compilerのWASMをv0.5.0へ揃えてください。RustのGit依存も`v0.5.0`を指定します。導入方法は[利用をはじめる](/storm-lua-engine/getting-started)を参照してください。
+JavaScript・型定義・runtime/raster/compilerのWASMをv0.5.1へ揃えてください。RustのGit依存も`v0.5.1`を指定します。導入方法は[利用をはじめる](/storm-lua-engine/getting-started)を参照してください。
 
 独自配信のJSアダプタ、Workerから読み込むWASM、WorkerやService Workerのキャッシュも更新します。異なる版の生成側と読み取り側を組み合わせないでください。
 
-## 実行制限の見直し（Rust）
+## 実行制限の見直し
 
 Rustの`ExecutionLimits`は、各項目が`Option`になりました。既定で有効なのは壁時計1001msの時間制限だけで、命令数・Luaメモリ・ソース長の上限は、明示した場合だけ効きます。
 
-従来の既定（命令数100万、Luaメモリ8MiB）に依存していたホストは、上限を明示してください。壁時計の超過は実ゲームと同じ文面のLuaエラーになります。
+WASM／TypeScript SDKでも、v0.5.1から既定の命令数上限（`instructionBudget`）をRustと同じく無制限へ揃えました（`memoryBytes`は既定8MiB）。また、壁時計1001msの時間制限が既定で適用されます。無限ループを命令数で止めたいホストは`instructionBudget`を、時間制限を変更または無効化したいホストは`timeLimitMs`（ミリ秒の正の整数、または`null`で無制限）を指定してください。
 
-WASM／TypeScript SDKでは従来どおり、命令数100万・Luaメモリ8MiBの上限が既定で適用されます。SDKのオプションで変更できます。
+壁時計の超過は実ゲームと同じ文面のLuaエラー（`STATUS.lua`）になり、VMは失敗状態になりません。通常の実行時エラーと区別するには、TypeScriptでは`EngineError.detail.stage === 'timeout'`、Rustでは`VmError.trace.stage == Some(LuaErrorStage::Timeout)`を参照してください。
 
 ## エラーの扱いの見直し
 
@@ -36,6 +36,7 @@ Rustで`VmError`または`BridgeError`をstruct literalで構成している場�
 | phaseエラー | 呼べないphaseで呼んだ`input`、`output`、`screen`の関数が、実ゲームと同じ文面のLuaエラーになります。対象は`onDraw`実行中の`input.*`と`output.*`、`onTick`実行中の`screen.*`で、トップレベルと`httpReply`での呼び出しも含みます。従来は読み出しが0または`false`を返し、書き込みと描画は無視されていました |
 | `math.random` | Gameプロファイルの既定が、ホストスレッドで共有するCRT互換ストリームになりました。VMごとの決定的な列は`deterministic_random`オプションで選びます |
 | `select`／`string.dump` | VehicleとAddonの環境から`select`を除きました（baseは6関数）。`string`ライブラリは完全版になり、`string.dump`が戻っています |
+| `screen.drawText` | 文字列をUTF-8として解釈せず、byte単位でglyph IDとして照合します。対応glyphがないbyteは描画も横送りもしません |
 | `screen.getWidth`／`getHeight` | 戻り値がLua整数からdoubleになりました |
 | `screen.drawMap` | 1フレームに1回までになりました。2回目以降は引数を読む前に無言で戻ります |
 | 色の変換 | `setColor`と`setMapColor*`の成分は、クランプせず下位8bitへラップします。NaN・非有限・範囲外と非数値は0になり、エラーにはなりません |

@@ -4,7 +4,7 @@ description: "イベント・ホストserver・保存と再初期化"
 ---
 
 <Note>
-このページはv0.5.0に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
+このページはv0.5.1に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
 </Note>
 
 ## ホストとエンジンの担当
@@ -33,7 +33,7 @@ TSのホスト関数は`(...args: LuaValue[]) => readonly LuaValue[]`です。�
 
 ホスト関数は**同期**です。Promiseは拒否します。外部データの取得が必要なら、先に取得したsnapshotを同期的に返すか、HTTPの要求・返信APIを使用します。同じWASM moduleへの再入も禁止です。ホスト関数内でイベントが発生した場合は、関数の戻り値を返した後に、アプリ側のイベントキューからdispatchしてください。
 
-Rustでは`AddonConfig.server`に`HostFunction`を登録します。`LuaValue`と`VmError`を使うだけでよく、通常のホスト実装にmlua型は必要ありません。[Rust例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/conformance/examples/addon_host.rs)
+Rustでは`AddonConfig.server`に`HostFunction`を登録します。`LuaValue`と`VmError`を使うだけでよく、通常のホスト実装にmlua型は必要ありません。[Rust例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/conformance/examples/addon_host.rs)
 
 ## プロパティと保存・復元
 
@@ -53,7 +53,7 @@ v0.5.0ではプロパティ宣言の検証を行いません。sliderの範囲�
 
 通常のLuaエラーは呼び出し元へ返し、実ゲームのエラーステータス（onTick失敗=2、ロード失敗=3、それ以外のコールバック失敗=5）と最大11件のエラーリングへ記録します。ステータスが0でない間はonTickをスキップしますが、同じVMの保存状態を保持し、onCreate・通常イベント・onDestroyは配送できます。ステータス5は報告後のtickで自動的にクリアされ、onTickが再開します。ステータス2と3はreloadまで残ります。状態はRustの`error_status`／`error_log`で参照できます。loadがLuaエラーになった場合も既存checkpointを復元してstartへ進めます。命令数・メモリ制限やホスト境界の失敗では、新規VMまたは保存済みcheckpointからのreloadで復旧します。実行前から持っていたcheckpointも保持してください。ホストが既に実行したワールド変更や外部I/Oは自動ロールバックされません。
 
-完全な実行例は[Node利用例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/examples/consumer/node.mjs)にあります。厳密な対応範囲・限界は[Addon仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/docs/specs/addon.md)にまとめています。
+完全な実行例は[Node利用例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/examples/consumer/node.mjs)にあります。厳密な対応範囲・限界は[Addon仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/addon.md)にまとめています。
 
 ## 開発用の複数ファイル
 
