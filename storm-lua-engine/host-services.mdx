@@ -4,7 +4,7 @@ description: "SDKとホストの境界、要求の配送と失敗処理"
 ---
 
 <Note>
-このページはv0.5.0に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
+このページはv0.5.1に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
 </Note>
 
 ## `drawMap()`を実装する
@@ -15,7 +15,7 @@ TypeScriptのビークルには`createVehicle({ mapProvider })`で関数を渡�
 
 v0.5.0では`screen.drawMap`は実ゲームに合わせて1フレームに1回までになりました。2回目以降の呼び出しは引数を読む前に無言で戻り、プロバイダーは呼ばれません。
 
-この契約はホストの地形データを接続するためのものです。エンジンは地形・タイル・ゲームの既定paletteを所有せず、地図画像自体の実ゲーム互換性を保証しません。線・矩形・円・文字はSDKの[描画仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.0/docs/specs/screen.md)に従います。
+この契約はホストの地形データを接続するためのものです。エンジンは地形・タイル・ゲームの既定paletteを所有せず、地図画像自体の実ゲーム互換性を保証しません。線・矩形・円・文字はSDKの[描画仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/screen.md)に従います。
 
 Rustでは`ScreenRaster::set_map_provider(Some(Rc::new(provider)))`を使用します。独自GPUなどへ描く場合は`ScreenSink`で`DrawCommand::Map`と`MapColor`を直接処理することもできます。microcontrollerクレートは地図やCPUラスタライザに依存しません。
 
