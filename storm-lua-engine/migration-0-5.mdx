@@ -5,11 +5,11 @@ description: "実ゲームに合わせた挙動変更、実行制限とエラー
 
 v0.5.0ではVMコアの意味論を実ゲームの仕様へ合わせ、第3のプロファイルとしてComponent Modと、VMのスナップショット／継続を追加しました。実行制限とエラーの扱いが変わるため、旧版から更新するときは、ホストの制限設定とエラー処理を確認してください。
 
-0.4.0から更新する場合は本ページを、0.1.0から更新する場合は[0.2での変更](/storm-lua-engine/migration-0-2)と[0.4への移行](/storm-lua-engine/migration-0-4)も確認してください。
+v0.6.0へ更新する場合は[0.6への移行](/storm-lua-engine/migration-0-6)もあわせて確認してください。0.4.0から更新する場合は本ページを、0.1.0から更新する場合は[0.2での変更](/storm-lua-engine/migration-0-2)と[0.4への移行](/storm-lua-engine/migration-0-4)も確認してください。
 
 ## SDKを同じ版へ揃える
 
-JavaScript・型定義・runtime/raster/compilerのWASMをv0.5.1へ揃えてください。RustのGit依存も`v0.5.1`を指定します。導入方法は[利用をはじめる](/storm-lua-engine/getting-started)を参照してください。
+JavaScript・型定義・runtime/raster/compilerのWASMをv0.6.0へ揃えてください。RustのGit依存も`v0.6.0`を指定します。導入方法は[利用をはじめる](/storm-lua-engine/getting-started)を参照してください。
 
 独自配信のJSアダプタ、Workerから読み込むWASM、WorkerやService Workerのキャッシュも更新します。異なる版の生成側と読み取り側を組み合わせないでください。
 

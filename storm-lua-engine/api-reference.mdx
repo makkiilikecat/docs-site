@@ -4,10 +4,10 @@ description: "Vehicle・Addon・描画・デバッグ・保存の公開API"
 ---
 
 <Note>
-このページはv0.5.1に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
+このページはv0.6.0に対応します。ソース・型定義・WASMを同じ版に揃えて使用してください。
 </Note>
 
-この一覧はエンジンを利用するアプリケーション向けです。Luaスクリプト内で見えるゲームAPIについては、モード別の`VEHICLE_API_CATALOG`／`ADDON_API_CATALOG`／`COMPONENT_API_CATALOG`と[仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/api.md)を参照してください。
+この一覧はエンジンを利用するアプリケーション向けです。Luaスクリプト内で見えるゲームAPIについては、モード別の`VEHICLE_API_CATALOG`／`ADDON_API_CATALOG`／`COMPONENT_API_CATALOG`と[仕様](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.6.0/docs/specs/api.md)を参照してください。
 
 ## 初期化と生成
 
@@ -64,7 +64,7 @@ description: "Vehicle・Addon・描画・デバッグ・保存の公開API"
 | `dispatch(callback,args?)` | `AddonEvent`のイベントをlossless引数列で配送 |
 | `savedata()` | idleのg_savedataを所有テーブルとして取得 |
 | `reload(checkpoint)` | 同じsourceを既存ワールドとして再初期化。別途startが必要 |
-| `menuProperties()` | checkbox／sliderの宣言を取得 |
+| `menuProperties()` | checkbox／sliderの宣言を取得（v0.6.0ではsliderの`NaN`・`±Infinity`・`-0.0`をIEEE 754ビット表現経由で欠損なく保持） |
 | `destroy()` | onDestroyを明示実行。以後のtickは拒否 |
 
 Addonには`io`、`draw`、`frame`、`setProperties`はありません。vehicleの操作をAddon handleへ渡してもraw ABIで拒否します。セーブ全体のUI設定、sourceファイル、hostのワールド状態は、`g_savedata`とは別にアプリ側で保存してください。
@@ -88,7 +88,7 @@ Componentには`io`、`draw`、`frame`、`setProperties`、HTTP API、プロフ�
 
 v0.5.0では`breakableLines(source, name?)`、`requestPause()`、`cancelPause()`を追加しました。`breakableLines`は、渡したソースについてブレークポイントを置ける行を、入れ子の関数を含めて返します。ソースは実行しません。`requestPause`は、実行していないVMへ「次に実行する行で止まる」予約を置きます。Vehicle作成時の`pausePoll`は、実行中のVMが4096命令ごとに呼ぶ関数で、trueを返すと実行を中断します。
 
-modeはcontinue／into／over／outです。`resume`のオプション`carryToNextEntry`を指定すると、ステップがコールバックの終わりを越えたときに、次のコールバックの最初の行で止まります。watchの評価は副作用を伴う明示的な操作です。localsとtableのraw検査ではユーザーmetamethodを実行しません。デバッグtable handleはVMと停止世代に紐づき、resume／watch／reload後に使い回せません。[詳細](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/docs/specs/debugger.md)
+modeはcontinue／into／over／outです。`resume`のオプション`carryToNextEntry`を指定すると、ステップがコールバックの終わりを越えたときに、次のコールバックの最初の行で止まります。watchの評価は副作用を伴う明示的な操作です。localsとtableのraw検査ではユーザーmetamethodを実行しません。デバッグtable handleはVMと停止世代に紐づき、resume／watch／reload後に使い回せません。[詳細](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.6.0/docs/specs/debugger.md)
 
 ## 値と保存ヘルパー
 
@@ -126,11 +126,11 @@ raw statusの0はcompleted、7はsuspended、8はmissingです。JSの引数検�
 
 `/compiler`の`Compiler.minify`、`build`、`buildLifeboat`は`sourceMap:true`に対応します。返された`code`と`map`を`Compiler.validateSourceMap(code,map)`へ渡すと、`OptimizationMap`を取得します。`/compiler-worker`の`CompilerWorkerClient`も同じ操作をPromiseで返します。
 
-v0.5.0の拡張形式は`x_storm.schemaVersion: 2`です。`validateSourceMap`はschema 1を拒否し、schema 2のトークン表を展開して正規化した`mappings`・`origins`を返します。保存形式の配列を直接読む代わりに、この検証結果を利用してください。[0.5への移行](/storm-lua-engine/migration-0-5)と[0.4への移行](/storm-lua-engine/migration-0-4)も参照してください。
+v0.4.0以降の拡張形式は`x_storm.schemaVersion: 2`です。`validateSourceMap`はschema 1を拒否し、schema 2のトークン表を展開して正規化した`mappings`・`origins`を返します。保存形式の配列を直接読む代わりに、この検証結果を利用してください。[0.5への移行](/storm-lua-engine/migration-0-5)と[0.4への移行](/storm-lua-engine/migration-0-4)も参照してください。
 
 `OptimizationMap`、`OptimizationOrigin`、`OptimizationMapping`、`OptimizationReason`、`OriginRelation`などの型は`/compiler`から利用できます。`map`はJSON文字列、詳細範囲は半開UTF-8バイト区間です。標準mapの位置はUTF-16列なので、エディタの位置形式と区別してください。[利用手順](/storm-lua-engine/source-maps)。
 
 
 ## Addonビルドとmetadata
 
-`Compiler.buildAddon(project, {environment, metadataTag})`は非短縮のinclude-onceリンクです。`Compiler.buildComponent(project, {environment, metadataTag})`はComponent Mod向けの同じ形のリンクで、最適化は行いません。`CompilerWorkerClient.buildAddon`でも同じ操作を利用できます。Vehicleの最適化・targetSize・property特殊化は受理しません。通常の`build`と`buildLifeboat`には`ProjectCompileOptions.metadataTag`を追加し、元位置とmapのsourcesContentを保持して先頭の明示metadata commentを除去できます。
+`Compiler.buildAddon(project, {environment, metadataTag})`は非短縮のinclude-onceリンクです。`Compiler.buildComponent(project, {environment, metadataTag})`はComponent Mod向けの同じ形のリンクで、最適化は行いません。`CompilerWorkerClient.buildAddon`／`CompilerWorkerClient.buildComponent`でも同じ操作を利用できます。Vehicleの最適化・targetSize・property特殊化は受理しません。通常の`build`と`buildLifeboat`には`ProjectCompileOptions.metadataTag`を追加し、元位置とmapのsourcesContentを保持して先頭の明示metadata commentを除去できます。
