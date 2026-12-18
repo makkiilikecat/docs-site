@@ -1,0 +1,35 @@
+---
+title: "0.6への移行"
+description: "環境カタログ・フェーズ診断の厳格化、AddonスライダーのIEEE 754ビット保存、Worker APIの拡充"
+---
+
+v0.6.0は、v0.5.1に対する全面監査と反復敵対的レビューで検出した85件超の正確性・意味論・最適化・ビルド・WASM／TypeScript SDK・Playground不具合を一括修正したリリースです。実ゲーム環境と一致させるための厳格化と、WASM ABI／Worker APIの拡張を含むため、更新時は以下を確認してください。
+
+0.5系から更新する場合は本ページを、0.4以前から更新する場合は[0.5への移行](/storm-lua-engine/migration-0-5)・[0.4への移行](/storm-lua-engine/migration-0-4)・[0.2での変更](/storm-lua-engine/migration-0-2)も確認してください。
+
+## SDKを同じ版へ揃える
+
+JavaScript・型定義・runtime/raster/compilerのWASMをv0.6.0へ揃えてください。RustのGit依存も`v0.6.0`を指定します。導入方法は[利用をはじめる](/storm-lua-engine/getting-started)を参照してください。
+
+独自配信のJSアダプタ、Workerから読み込むWASM、WorkerやService Workerのキャッシュも更新します。異なる版の生成側と読み取り側を組み合わせないでください。
+
+## コンパイラ／解析器の厳格化
+
+| 項目 | v0.6.0での扱い |
+| --- | --- |
+| 環境カタログの強化 | `GAME_UNAVAILABLE`へ実ゲーム不在の`utf8`・`_VERSION`・`setfenv`・`getfenv`・`bit32`を追加し、Vehicle／Addon／Component間のクロス環境利用不可グローバル（例：Vehicleでの`server`・`matrix`・`g_savedata`・`parser`・`component`等）も検出対象としました |
+| フェーズ違反の厳格化 | `environment: "game"`での単一ファイル`minify`（Rust `compile`）・複数モジュール`build`・`buildLifeboat`すべてで、`input.*`／`output.*`の`onTick`外呼び出しおよび`screen.*`の`onDraw`外呼び出し（エイリアス・返却テーブル・フィールド代入・エスケープクロージャ経由を含む）をエラー化しました。検証・開発用途で許容したい場合は`environment: "extended"`を明示してください |
+| コンパイル設定の入力検証 | `search_beam_width`の非有限値（`NaN`・`±Infinity`、有限な範囲外値は従来どおり`1..=16`へ丸め）、および`numeric_tolerance`の負値・非有限値を検証時に診断コード`invalid-options`のエラーとして拒否します |
+| `_ENV`・`require`検査の厳密化 | `_ENV`再束縛の影響をレキシカルスコープ単位で追跡し、`(_ENV).require(...)`や`local _ENV = {require = require}`経由の`require`も静的に検査します |
+
+## WASM ABIとTypeScript SDKの変更
+
+- **Addon `MenuProperty::Slider`のビット保存**: WASM境界のAddonプロパティJSONに`minBits`／`maxBits`／`incrementBits`／`defaultBits`（16桁IEEE 754 hex bits）を追加し、`AddonVm.menuProperties()`で`NaN`・`±Infinity`・`-0.0`を欠損なく復元できるようになりました。有限値に限りABI v1後方互換の数値フィールド`min`／`max`／`increment`／`default`も併記し、非有限値では省略します（TSアダプタは旧来の有限値フィールドへのフォールバックを維持）。WASMとJSアダプタは必ず同じv0.6.0へ揃えてください。
+- **`CompilerWorkerClient.buildComponent`**: `/compiler-worker`の`CompilerWorkerClient`および`serveCompiler`に`buildComponent`操作を追加しました。
+- **`serveCompiler`の初期化失敗リトライ**: `loadCompiler()`が失敗した際に失敗済みPromiseをキャッシュし続けないよう改め、後続リクエストで再試行できるようになりました。
+
+## 主な正確性修正
+
+- **最適化器（`storm-lua-minify`）**: `scratch_coalescing`の途中副作用・テーブル／クロージャ同一性・並列代入重複ターゲット、および`single_member_cache`／`loop_invariant`の`goto`スコープ越え巻き上げ防止、`interval_shifting`の`math.huge`／`i64`境界など、意味変化を起こし得るパスを全面修正しました。
+- **ビルド／リンカ（`storm-lua-build`）**: UTF-8 BOM・CR/LFCR改行コード、LifeBoatエントリの可変長引数と戻り値保持（エントリーローダーの`return`と`...`引き渡し）、セクション境界のLuaパターン解析、Source Map合成を修正しました。
+- **構文・VM・描画・Playground**: 字句／構文／プリンタ／サイズ計算、`dialect`書き換え、同期ランナーパリティ、`matrix`、ラスタライザ、Playgroundのマッピング実行／セッション処理の不具合を修正しました。

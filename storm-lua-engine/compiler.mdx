@@ -4,7 +4,7 @@ description: "Luaソースを解析し、単一ファイルへ構築・短縮す
 ---
 
 <Note>
-このページはv0.5.1に対応します。0.1.0にはCompiler SDKは含まれません。対応するソース・型定義・WASMを同じ版で使用してください。
+このページはv0.6.0に対応します。0.1.0にはCompiler SDKは含まれません。対応するソース・型定義・WASMを同じ版で使用してください。
 </Note>
 
 ## 操作の選択
@@ -40,7 +40,7 @@ description: "Luaソースを解析し、単一ファイルへ構築・短縮す
 
 これらは同期的で、ファイルシステムやLua VMを必要としません。通常のホストは上位APIを使い、明示的な候補処理が必要な場合だけ`storm-lua-minify`を参照します。ASTを直接作る低レベル利用者は、ノードIDと構造の契約を守る必要があります。
 
-[Nativeの実行例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.5.1/conformance/examples/compiler.rs)は、2モジュールをビルドし、生成物を明示的にVehicleへロードして出力を確認します。利用アプリがconformanceクレートへ依存する必要はありません。
+[Nativeの実行例](https://github.com/Stormcat-Works/storm-lua-engine/blob/v0.6.0/conformance/examples/compiler.rs)は、2モジュールをビルドし、生成物を明示的にVehicleへロードして出力を確認します。利用アプリがconformanceクレートへ依存する必要はありません。
 
 ## TypeScriptから使用する
 
@@ -58,7 +58,7 @@ Nodeでは選択したWASMファイルをホスト側で読み込み、`wasmBina
 
 v0.4.0では、Luaのロード時にエラーとなるソースを最適化で受理可能な形に変換せず、コンパイル時に拒否します。非vararg関数内の`...`など、旧版で受理されていた入力もエラーになる場合があります。再帰的な構文解析の深さが128段、構文木の深さが256段を超えるソースも、Native/WASMの両方で構文診断を返します。
 
-v0.5.0では呼べないphaseの呼び出しをコンパイラの診断でも報告します。`onDraw`実行中の`input.*`は`input-outside-ontick`、`output.*`は`output-outside-ontick`です。実行時にはトップレベルと`httpReply`を含め、これらの呼び出しは実ゲームと同じ文面のLuaエラーになります。
+v0.5.0から呼べないphaseの呼び出しをコンパイラの診断でも報告しており、v0.6.0では単一ファイル`minify`・複数モジュール`build`・`buildLifeboat`（`environment: "game"`）のすべてで、`input-outside-ontick`・`output-outside-ontick`・`screen-outside-ondraw`をエラーとして厳格化しました（エイリアス・返却テーブル・フィールド代入・エスケープクロージャ経由を含む）。実行時にはトップレベルと`httpReply`を含め、これらの呼び出しは実ゲームと同じ文面のLuaエラーになります。
 
 `numericMode: "exact"`と`"tolerant"`は数値変換の契約です。`mode:"safe"`を指定することとexactを指定することは同義ではありません。`assumptions`、`disabledPasses`、`propertyMode`などの結果も確認してください。
 
