@@ -21,11 +21,14 @@ stormmin [compile] [FILE] [OPTIONS]
 | `--options JSON` | コンパイルオプションを JSON で直接指定します。`--options-file` とは同時に指定できません。 |
 | `--options-file FILE` | コンパイルオプションを記述した JSON ファイルを指定します。 |
 | `--json` | 出力コードの文字列ではなく、結果オブジェクト全体（`CompileResult`/`ProjectCompileResult`）を JSON で出力します。 |
+| `--check MAX` | 出力サイズ（UTF-16 コード単位）が `MAX`（1 以上の正整数）を超えた場合に終了コード `1` で失敗します。`--json` 併用時は結果オブジェクトに `check: { limit, actual, passed }` を付与します。 |
+| `--environment PROFILE` | 環境プロファイルを指定します（`game`（既定）または `extended`）。 |
+| `--target-size N` | 目標出力サイズ（1 以上の正整数）を指定します（`--options '{"targetSize": N}'` のショートハンド）。 |
 | `--entry NAME` | プロジェクトモードのエントリーモジュールキー。`--modules-dir` または `--project` のどちらかと併用が必須です。 |
 | `--modules-dir DIR` | プロジェクトモード。指定ディレクトリを再帰走査し、`*.lua` ファイルからモジュール一覧を組み立てます。`--entry` との併用が必須です。 |
 | `--project FILE` | プロジェクトモード。`LuaProject` 形式の JSON ファイルを直接読み込みます。`--entry`/`--modules-dir` とは同時に指定できません。 |
 | `--no-minify` | プロジェクトモードのみ。minify を行わず、リンクした読みやすいコードのみを出力します。 |
-| `--map FILE` | プロジェクトモードのみ。Source Map v3 を出力先ファイルに書き込みます。`--no-minify` と同時指定が必須です。 |
+| `--map FILE` | Source Map v3（最適化時は `x_storm` provenance 付き）を指定ファイルへ別出力します。単一ファイルモード・プロジェクトモード（`--no-minify` 有無を問わず）の両方で利用できます。 |
 | `-h`, `--help` | 使い方を表示して終了します。 |
 | `-V`, `--version` | `stormmin <バージョン>` の形式でバージョンを表示して終了します。 |
 
@@ -38,7 +41,6 @@ stormmin [compile] [FILE] [OPTIONS]
 - `--project` と `--entry`/`--modules-dir` は同時に指定できません。
 - `--modules-dir` は `--entry` なしでは指定できません。
 - `--entry` は `--modules-dir` または `--project` のどちらかと併用する必要があります。
-- `--map` は `--no-minify` なしでは指定できません。
 
 ## lint
 
@@ -86,10 +88,10 @@ stormmin serve [--port N]
 | コード | 意味 |
 | --- | --- |
 | `0` | 成功（`--help`/`--version` の表示を含む） |
-| `1` | compile/lint は実行できたが、結果が失敗（`ok: false` や error 診断あり） |
+| `1` | compile/lint は実行できたが、結果が失敗（`ok: false`、error 診断あり、または `--check MAX` 超過） |
 | `2` | 引数解析エラーやファイル I/O エラーなど、コマンド自体が実行できなかった場合 |
 
 ## --options / --options-file の JSON の扱い
 
 - JSON として不正な文字列を渡すとエラーになります。
-- JSON としては妥当でも、`stormmin` が認識しないキー（存在しないオプション名や不明な pass ID）は無視され、エラーにはなりません。オプションが実際に反映されたかどうかは `--json`/`--format json` の出力で確認してください。
+- `passToggles` に未知・廃止済みの pass ID を指定した場合は `unknown-optimization-pass` エラーになります。また、`searchBeamWidth`（非有限値）や `numericTolerance`（負値・非有限値）の不正値は `invalid-options` エラーになります。認識されないトップレベルキーは無視されるため、適用結果は `--json`/`--format json` の出力で確認してください。

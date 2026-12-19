@@ -11,7 +11,7 @@ description: "stormmin コマンドで単一ファイル/複数モジュール�
 </Note>
 
 <Warning>
-  WASM フォールバック側の CLI が受け付けるのは単一ファイルの minify のみです（`FILE` / `-o` / `--options` / `--options-file` / `--json` / `-h` / `-V`）。`compile`/`lint` のサブコマンドやプロジェクトモードのフラグ（`--entry` / `--modules-dir` / `--project` / `--no-minify` / `--map` / `--format`）は native バイナリでのみ利用できます。フォールバック時にこれらを渡すと `unknown option` エラー（終了コード 2）になります。
+  WASM フォールバック側の CLI は `compile`（単一ファイルおよび `--project` / `--no-minify` / `--map` / `--check` / `--environment` / `--target-size` / `--options` / `--options-file` / `--json`）と `serve` に対応します。`lint` サブコマンドや `--entry` / `--modules-dir` / `--format` は native バイナリでのみ利用できます。
 </Warning>
 
 ## 単一ファイルの minify
@@ -40,7 +40,7 @@ stormmin input.lua --options-file options.json
 ```
 </CodeGroup>
 
-オプションの JSON が壊れている場合はエラーになりますが、JSON として妥当でも `stormmin` が認識しないキー（存在しないオプション名や不明な pass ID）は、無視されるだけでエラーにはなりません。オプションが実際に適用されたかどうかは `--json` の出力で確認してください。指定できるオプションの一覧は [ライブラリ API リファレンス](/stormmin/reference/api) を参照してください。
+よく使う設定は `--target-size 8192`・`--environment extended`・`--check 4096` のように CLI フラグでも直接指定できます（`--check MAX` は出力が上限文字数を超えた場合に終了コード `1` で失敗するため CI のサイズゲートに使えます）。なお、`passToggles` の未知・廃止済み pass ID や `searchBeamWidth` / `numericTolerance` の不正値はエラーになります。指定できるオプションの一覧は [ライブラリ API リファレンス](/stormmin/reference/api) を参照してください。
 
 ## 複数モジュールのプロジェクトを minify する
 

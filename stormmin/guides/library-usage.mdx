@@ -18,7 +18,7 @@ console.log(result.code, result.size);
 
 パッケージの実体はどちらも同じ WASM ビルドで、出力は byte 単位で同一です。実行方式だけが異なります。
 
-- **ブラウザ**: `compile()` はメインスレッドをブロックしません。内部の coordinator が Web Worker 上に WASM を lazy-load し、候補の評価を coordinator 自身 + 複数の candidate Worker に分散します。`SharedArrayBuffer` やクロスオリジン分離は不要です。
+- **ブラウザ**: `compile()` はメインスレッドをブロックしません。内部の coordinator が Web Worker 上で WASM を 1 回だけコンパイルし、その `WebAssembly.Module` を複数の candidate Worker へ共有して候補評価を分散します（`sourceMap: true` 時はシリアライズ負荷を避けるため coordinator 内で直接実行）。`SharedArrayBuffer` やクロスオリジン分離は不要です。
 - **Node.js**: 同じ WASM を呼び出し元のプロセス内で同期的にロードし、候補の評価は Worker を使わず逐次実行します。
 
 <Note>
@@ -34,6 +34,7 @@ console.log(result.code, result.size);
 | `analyze(project, options?)` | Node/ブラウザ | リンクと lint 相当の静的解析だけを行う（構文エラーでも `ok: true` のまま `diagnostics` で報告） |
 | `scanProperties(source)` | Node/ブラウザ | ソース中の `property.get*` 呼び出しを検出する |
 | `passMetadata()` | Node/ブラウザ | 全最適化 pass の ID と表示名の一覧を返す |
+| `warmup()` | Node/ブラウザ | WASM の初期化とブラウザ candidate Worker プールを事前にウォームアップする |
 | `terminate()` | Node/ブラウザ | 内部の Worker を終了し、保留中の呼び出しを reject する（Node では no-op） |
 
 各関数のシグネチャとオプション/戻り値の型は [ライブラリ API リファレンス](/stormmin/reference/api) を参照してください。
