@@ -4,11 +4,11 @@ sidebarTitle: "ライブラリ API"
 description: "@stormcat-works/stormmin が公開する関数・オプション・戻り値の型"
 ---
 <Note>
-このページの環境プロファイル・字句短縮・診断統一は、Storm Lua EngineのSDK統合ブランチに対応する実装の仕様です。既存の公開済みパッケージへ遡って適用されるものではありません。同じ版のSDKとStorm Minを使用してください。
+Storm Min v0.9.0 は公開版 Storm Lua Engine v0.6.1 を内蔵しています。環境プロファイル（`game` / `extended`）・フェーズ違反検査・Source Map v3 + `x_storm` provenance はすべて公開済みパッケージで利用できます。
 </Note>
 
 
-`@stormcat-works/stormmin` が公開する関数は次の 6 つです。
+`@stormcat-works/stormmin` が公開する関数は次の 7 つです。
 
 ```ts
 compile(source: string, options?: CompileOptions): Promise<CompileResult>
@@ -16,6 +16,7 @@ compileProject(project: LuaProject, options?: ProjectCompileOptions): Promise<Pr
 analyze(project: LuaProject, options?: AnalyzeOptions): Promise<AnalyzeResult>
 scanProperties(source: string): Promise<PropertyScanResult>
 passMetadata(): Promise<PassMetadataEntry[]>
+warmup(): Promise<void>
 terminate(): void
 ```
 
@@ -36,6 +37,8 @@ terminate(): void
 | `targetSize` | `number` | 未指定 | 指定すると OBJ-2 satisfaction-style search が有効になります。詳細は [目標サイズ探索](/stormmin/guides/target-size) を参照してください。 |
 | `sourceMap` | `boolean` | `false` | 最適化後の Source Map v3 + `x_storm` provenance を生成します。 |
 | `sourceName` | `string` | `"input.lua"` | 単一ファイル Source Map で使う原文ラベルです。 |
+| `environment` | `"game" \| "extended"` | `"game"` | 実行環境プロファイル。`game` は Stormworks 実機の禁止グローバル・フェーズ違反を厳格に検査し、`extended` はホスト拡張やテスト向け制約緩和を許可します。 |
+| `hostBindings` | `string[]` | 未指定 | `environment: "extended"` 時に許可するホスト値・関数のドット区切りパス一覧。 |
 
 `PropertyConfig`:
 
@@ -52,7 +55,7 @@ terminate(): void
 
 pack/unpack、bit 演算、index、numeric-for の境界など exact route に到達する binding は、`tolerant` モードでも近似の対象になりません。
 
-廃止済みの`general-expression-factoring`、`repeated-expression-factoring`、`scalar-vector-loop-synthesis`、`redundant-nil-fallback-elimination`は、true/falseのどちらを指定しても`unknown-optimization-pass`になります。現在の登録は67件です。表示用の`passMetadata()`は、全登録ID一覧と同じではありません。Engine SDKの全IDは`passIds()`で取得できます。
+廃止済みの`general-expression-factoring`、`repeated-expression-factoring`、`scalar-vector-loop-synthesis`、`redundant-nil-fallback-elimination`は、true/falseのどちらを指定しても`unknown-optimization-pass`になります。現在の登録は73件です。表示用の`passMetadata()`は、全登録ID一覧と同じではありません。Engine SDKの全IDは`passIds()`で取得できます。
 
 `numericMode: "exact"`では、その意味論に合わない変換だけを無効化します。一部パスはexact-safeな部分だけを利用します。実際の`disabledPasses`と数値前提を確認してください。
 
@@ -188,6 +191,14 @@ passMetadata(): Promise<{ id: string; recordName: string }[]>
 ```
 
 `scanProperties` はソース中の `property.get*` 呼び出しを検出し、種類ごとのキー一覧と、動的（キーが定数でない）呼び出しの件数を返します。`passMetadata` は全 pass の ID と表示名のペアを返します（同じ pass ID が複数の表示名で登場することがあります）。どちらも Node.js / ブラウザの両方で利用できます。
+
+## warmup
+
+```ts
+warmup(): Promise<void>
+```
+
+WASM モジュールの初期化（およびブラウザ環境では candidate Worker プールの起動）をバックグラウンドで先行実行します。初回 `compile()` の待ち時間を短縮したい場合に利用します。
 
 ## terminate
 
